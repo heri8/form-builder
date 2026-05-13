@@ -14,10 +14,14 @@ interface FormRendererProps {
   template: FormTemplate;
   onSubmit: (data: any) => void;
   isSubmitting?: boolean;
+  initialData?: Record<string, any>;
+  submitText?: string;
 }
 
-export function FormRenderer({ template, onSubmit, isSubmitting }: FormRendererProps) {
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
+export function FormRenderer({ template, onSubmit, isSubmitting, initialData, submitText = "Submit Form" }: FormRendererProps) {
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
+    defaultValues: initialData || {}
+  });
 
   const renderElement = (element: FormElement) => {
     switch (element.type) {
@@ -104,7 +108,7 @@ export function FormRenderer({ template, onSubmit, isSubmitting }: FormRendererP
 
       <div className="pt-6">
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Submitting..." : "Submit Form"}
+          {isSubmitting ? "Submitting..." : submitText}
         </Button>
       </div>
     </form>

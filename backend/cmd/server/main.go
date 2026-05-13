@@ -11,14 +11,21 @@ import (
 	"github.com/herisetiawan/form-builder/backend/internal/middleware"
 	"github.com/herisetiawan/form-builder/backend/internal/models"
 	"github.com/herisetiawan/form-builder/backend/internal/template"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	// Load .env file if exists
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("No .env file found, using environment variables or defaults")
+	}
+
 	cfg := config.Load()
 	db := database.Init(cfg)
 
 	// Auto Migration
-	err := db.AutoMigrate(&models.User{}, &models.FormTemplate{}, &models.Document{})
+	err = db.AutoMigrate(&models.User{}, &models.FormTemplate{}, &models.Document{})
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}

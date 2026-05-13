@@ -35,3 +35,26 @@ func (s *Service) GetDocuments(userID uuid.UUID) ([]models.Document, error) {
 	}
 	return docs, nil
 }
+
+func (s *Service) GetDocumentByID(id uuid.UUID) (*models.Document, error) {
+	var doc models.Document
+	if err := s.db.First(&doc, "id = ?", id).Error; err != nil {
+		return nil, err
+	}
+	return &doc, nil
+}
+
+func (s *Service) UpdateDocument(id uuid.UUID, userID uuid.UUID, content []byte) (*models.Document, error) {
+	var doc models.Document
+	if err := s.db.First(&doc, "id = ? AND user_id = ?", id, userID).Error; err != nil {
+		return nil, err
+	}
+
+	doc.Content = content
+
+	if err := s.db.Save(&doc).Error; err != nil {
+		return nil, err
+	}
+
+	return &doc, nil
+}

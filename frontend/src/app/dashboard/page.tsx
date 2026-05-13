@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, FileText, Layout, Settings, LogOut } from "lucide-react";
+import { Plus, FileText, Layout, Settings, LogOut, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -86,8 +86,8 @@ export default function DashboardPage() {
                         </Button>
                       </Link>
                       <Link href={`/builder/${template.id}`}>
-                        <Button variant="ghost" size="sm">
-                          <Settings className="h-4 w-4" />
+                        <Button variant="outline" size="sm">
+                          <Edit className="mr-2 h-4 w-4" /> Edit
                         </Button>
                       </Link>
                     </CardContent>
@@ -105,20 +105,29 @@ export default function DashboardPage() {
                 No documents submitted yet.
               </Card>
             ) : (
-              <div className="space-y-4">
-                {documents.map((doc) => (
-                  <Card key={doc.id}>
-                    <CardHeader className="py-4">
-                      <CardTitle className="text-sm">Document Submission - {doc.id.substring(0, 8)}</CardTitle>
-                      <CardDescription>Submitted on {new Date(doc.created_at).toLocaleString()}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <pre className="bg-slate-100 p-2 rounded text-xs overflow-auto max-h-32">
-                         {JSON.stringify(doc.content, null, 2)}
-                       </pre>
-                    </CardContent>
-                  </Card>
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {documents.map((doc) => {
+                  const template = templates.find(t => t.id === doc.template_id);
+                  const templateTitle = template ? template.title : "Unknown Template";
+                  
+                  return (
+                    <Card key={doc.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader className="py-4">
+                        <CardTitle className="text-base">{templateTitle}</CardTitle>
+                        <CardDescription>
+                          Submitted on {new Date(doc.created_at).toLocaleString()}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="flex justify-end pt-0">
+                        <Link href={`/document/${doc.id}`}>
+                          <Button variant="outline" size="sm">
+                            <FileText className="mr-2 h-4 w-4" /> View / Edit
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             )}
           </TabsContent>
